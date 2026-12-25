@@ -280,7 +280,7 @@ h1 {
 .files .acts { justify-content: flex-end; }
 .files .hint { grid-column: 2 / -1; display: none; max-width: 48em; }
 .files .mine .hint, .files [data-os="android"] .hint { display: block; }
-.files .mine { padding: 30px 28px; margin-inline: -28px; border: 0; border-radius: 8px; background: var(--blue-deep); }
+.files .mine { padding: 30px 16px; margin-inline: -16px; border: 0; border-radius: 8px; background: var(--blue-deep); }
 .files .mine + li { border-top: 0; }
 .files .mine h3 { font-size: 1.75rem; }
 .after { display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 20px; border-top: 1px solid #ffffff59; }
