@@ -350,7 +350,7 @@ class PageTests(unittest.TestCase):
             self.assertIn("default-src 'none'", html, name)
             self.assertNotIn("unsafe-", html, name)
             self.assertNotRegex(html, r"<style|\sstyle=|\son[a-z]+=\"", name)
-            for attributes in re.findall(r"<script([^>]*)>", html):
+            for attributes in re.findall(r"<script([^>]*)>", html, re.IGNORECASE):
                 self.assertTrue("src=" in attributes or "ld+json" in attributes, name)
 
     def test_page_links_reach_a_section(self):
