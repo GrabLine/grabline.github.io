@@ -3,6 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
+  pull_request: # Test and build only; the deploy job is skipped.
   workflow_dispatch:
   repository_dispatch:
     types: [release-published]
@@ -13,8 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Build and deploy are separate jobs, as GitHub documents for Pages: a deploy
@@ -27,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0 # Determine the last change to published content accurately.
       - name: Test the site builder
         run: python3 -m unittest discover -s tests -v
@@ -35,9 +37,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/GrabLine/GrabLine/releases/latest > "$RUNNER_TEMP/release.json"
+          fetch() { # A short GitHub hiccup must not stop or thin out a deploy.
+            for wait in 5 15 30 0; do
+              gh api "repos/GrabLine/$1/releases/latest" > "$2" && return 0
+              sleep "$wait"
+            done
+            return 1
+          }
+          fetch GrabLine "$RUNNER_TEMP/release.json"
           android=()
-          if gh api repos/GrabLine/grabline-android/releases/latest > "$RUNNER_TEMP/android.json"; then
+          if fetch grabline-android "$RUNNER_TEMP/android.json"; then
             android=(--android-release-json "$RUNNER_TEMP/android.json")
           else
             # The page still works: its Android button keeps linking to the release page.
@@ -52,6 +61,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

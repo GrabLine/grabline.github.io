@@ -22,18 +22,30 @@ python -m http.server --directory _site 8000
 ```
 
 `release.json` and `android.json` are temporary build input; do not commit them.
-The builder generates `_site/latest.json` and `_site/android-latest.json` (APK
-names, sizes and links, each checked to be an https download from the Android
-repository) and sets JSON-LD `softwareVersion` from the desktop release tag. The
-page reads both files to point its buttons at the file that fits the visitor's
-system or phone.
+The builder writes each download address, size and version straight into
+`index.html`: a link with `data-asset="windows-setup"` gets that file's address
+from the release. If a release lacks a file, the build prints a warning and the
+link keeps pointing at the release page. Addresses must be https downloads from
+the right repository and the same release. It also adds a fingerprint to every
+asset address, so browsers never mix an old stylesheet with a new page.
+
+`_site/latest.json` and `_site/android-latest.json` are still published for other
+readers; the page itself does not load them.
+
+The page has no framework: `index.html`, `assets/site.css` and `assets/site.js`.
+Its Content-Security-Policy allows only files from this site, so inline scripts,
+inline styles and outside services do not work. Downloads and text work without
+JavaScript. The script picks the visitor's system and runs the hero, the
+connection demonstration, the app tour and the phone/PC switch.
+
 The sitemap uses the later of the last published-content commit date and the
 release publication date. Rebuilding unchanged content preserves that date.
 Use a full Git checkout for accurate history; source archives can supply an
 explicit `--lastmod YYYY-MM-DD`. A new app release needs no manual website
 version bump.
 
-The Pages workflow runs after a main push, manual dispatch, `release-published`
+Pull requests run the tests and a build without deploying. The Pages workflow
+runs after a main push, manual dispatch, `release-published`
 repository dispatch and a daily fallback, so a new Android release appears within
 a day. It builds in one job and deploys in a second job that needs the first, as
 GitHub recommends; a deploy in the same job as the upload sometimes found no
