@@ -348,7 +348,7 @@ function tour() {
       const on = t === tab;
       t.setAttribute("aria-selected", on);
       t.tabIndex = on ? 0 : -1;
-      $(t.getAttribute("aria-controls")).classList.toggle("on", on);
+      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("on", on);
     }
     if (focus) tab.focus();
     // Keep the chosen tab in view on narrow screens without moving the page.
