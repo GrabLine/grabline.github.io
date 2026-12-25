@@ -274,10 +274,103 @@ class BuildSiteTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(destination.exists())
 
-    def test_page_has_the_android_download_wiring(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
-        for needle in ('id="androidDownload"', 'id="androidNote"', "android-latest.json"):
-            self.assertIn(needle, html)
+    def test_page_ships_with_direct_downloads(self):
+        android = {
+            "tag_name": "v1.2.3",
+            "assets": [
+                self.android_asset("GrabLine-v1.2.3-arm64-v8a.apk", 77_400_000),
+                self.android_asset("GrabLine-v1.2.3-universal.apk", 233_000_000),
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "site"
+            result = self.build_with_android(android, destination)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            html = (destination / "index.html").read_text(encoding="utf-8")
+            base = "https://github.com/GrabLine"
+            self.assertIn(
+                f'data-asset="windows-setup" href="{base}/GrabLine/releases/download/'
+                'v9.8.7/Grabline-Setup-9.8.7.exe"',
+                html,
+            )
+            self.assertIn(
+                f'data-asset="android-arm64" href="{base}/grabline-android/releases/'
+                'download/v1.2.3/GrabLine-v1.2.3-arm64-v8a.apk"',
+                html,
+            )
+            self.assertIn('data-size="android-arm64">77 MB<', html)
+            self.assertIn('data-stamp="desktop-version">9.8.7<', html)
+            self.assertIn('data-stamp="android-version">1.2.3<', html)
+            # A file this release does not have keeps the working release-page link.
+            self.assertIn(
+                f'data-asset="mac-dmg" href="{base}/GrabLine/releases/latest"', html
+            )
+            self.assertIn("no file for mac-dmg", result.stdout)
+
+    def test_a_file_from_another_version_is_not_linked(self):
+        release = json.loads(json.dumps(self.DESKTOP_RELEASE).replace("/v9.8.7/", "/v1.0.0/"))
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "site"
+            result = self.run_build(release, destination)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(
+                "Grabline-Setup-9.8.7.exe",
+                (destination / "index.html").read_text(encoding="utf-8"),
+            )
+
+    def test_assets_carry_a_fingerprint_and_exist(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "site"
+            result = self.run_build(self.DESKTOP_RELEASE, destination)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for page in ("index.html", "404.html"):
+                html = (destination / page).read_text(encoding="utf-8")
+                used = re.findall(r"(assets/[\w./-]+)(\?v=[0-9a-f]{10})?", html)
+                self.assertTrue(used)
+                for path, fingerprint in used:
+                    self.assertTrue((destination / path).is_file(), path)
+                    self.assertEqual(bool(fingerprint), "/fonts/" not in path, path)
+            css = (destination / "assets" / "site.css").read_text(encoding="utf-8")
+            for path in re.findall(r'url\("([^"]+)"\)', css):
+                self.assertTrue((destination / "assets" / path).is_file(), path)
+
+
+class PageTests(unittest.TestCase):
+    """Rules the published pages must keep."""
+
+    def setUp(self):
+        self.pages = {
+            name: (ROOT / name).read_text(encoding="utf-8")
+            for name in ("index.html", "404.html")
+        }
+        self.index = self.pages["index.html"]
+
+    def test_nothing_needs_a_weaker_security_policy(self):
+        for name, html in self.pages.items():
+            self.assertIn("default-src 'none'", html, name)
+            self.assertNotIn("unsafe-", html, name)
+            self.assertNotRegex(html, r"<style|\sstyle=|\son[a-z]+=\"", name)
+            for attributes in re.findall(r"<script([^>]*)>", html):
+                self.assertTrue("src=" in attributes or "ld+json" in attributes, name)
+
+    def test_page_links_reach_a_section(self):
+        ids = re.findall(r'\sid="([^"]+)"', self.index)
+        self.assertEqual(len(ids), len(set(ids)), "an id is used twice")
+        for target in re.findall(r'href="#([^"]+)"', self.index):
+            self.assertIn(target, ids)
+        # Installed apps and older links open these addresses.
+        for kept in ("download", "phone", "extension", "faq"):
+            self.assertIn(kept, ids)
+
+    def test_images_reserve_their_space_and_have_alt_text(self):
+        for tag in re.findall(r"<img[^>]*>", self.index):
+            for attribute in ("width=", "height=", "alt="):
+                self.assertIn(attribute, tag)
+
+    def test_script_finds_every_element_it_asks_for(self):
+        script = (ROOT / "assets" / "site.js").read_text(encoding="utf-8")
+        for name in re.findall(r'\$\("([\w-]+)"\)', script):
+            self.assertIn(f'id="{name}"', self.index)
 
 
 if __name__ == "__main__":

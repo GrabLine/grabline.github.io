@@ -3,27 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- GitHub Pages cannot send headers, so the policy lives here. Everything
+         the page needs is in this repository; nothing else may load or run. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>GrabLine: free download manager for PC and Android</title>
-    <meta
-      name="description"
-      content="GrabLine is a free, open source download manager for Windows, macOS, Linux and Android, with a browser extension. Fast downloads, video, torrents and servers, and your phone paired with your PC."
-    />
+    <meta name="description" content="GrabLine is a free, open source download manager for Windows, macOS, Linux and Android. It downloads files, video and torrents, and picks up where it left off when the connection drops." />
     <link rel="canonical" href="https://grabline.github.io/" />
-    <meta name="theme-color" content="#0a0d14" />
-    <link rel="icon" href="assets/favicon.png?v=6" />
-    <link rel="apple-touch-icon" href="assets/logo.png?v=7" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/logo.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="GrabLine: free download manager for PC and Android" />
-    <meta property="og:description" content="Fast downloads, video, torrents and servers on Windows, macOS, Linux and Android. Free and open source." />
-    <meta property="og:image" content="https://grabline.github.io/assets/og.png?v=9" />
+    <meta property="og:site_name" content="GrabLine" />
+    <meta property="og:title" content="GrabLine: the download manager that holds on" />
+    <meta property="og:description" content="Files, video and torrents on Windows, macOS, Linux and Android. Free and open source." />
+    <meta property="og:image" content="https://grabline.github.io/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="GrabLine on a PC and a phone" />
+    <meta property="og:image:alt" content="The GrabLine hand gripping a line that ends in a download arrow" />
     <meta property="og:url" content="https://grabline.github.io/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GrabLine: free download manager for PC and Android" />
-    <meta name="twitter:description" content="Fast downloads, video, torrents and servers. Your phone paired with your PC. Free and open source." />
-    <meta name="twitter:image" content="https://grabline.github.io/assets/og.png?v=9" />
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/site.js" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -33,8 +35,8 @@
         "operatingSystem": "Windows, macOS, Linux, Android",
         "description": "Free open source download manager for PC and Android, with a browser extension, video, torrents, servers and device pairing.",
         "url": "https://grabline.github.io/",
-        "downloadUrl": "https://github.com/GrabLine/GrabLine/releases/latest",
-        "softwareVersion": "1.33.1",
+        "downloadUrl": "https://grabline.github.io/#download",
+        "softwareVersion": "1.33.2",
         "license": "https://www.gnu.org/licenses/agpl-3.0.html",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "screenshot": [
@@ -46,1245 +48,259 @@
         "author": { "@type": "Organization", "name": "GrabLine" }
       }
     </script>
-    <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin />
-    <style>
-      @font-face {
-        font-family: "IBM Plex Sans";
-        font-style: normal;
-        font-weight: 400 700;
-        font-display: swap;
-        src: url("assets/fonts/ibm-plex-sans-var.woff2") format("woff2");
-      }
-      @font-face {
-        font-family: "IBM Plex Mono";
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
-      }
-      /*
-        GrabLine site system (dark only, like the apps)
-        Ink background, slightly lighter surfaces, one blue-tinted band for the
-        phone and PC story. The logo's blue for actions; a lighter blue for
-        text links so they pass contrast. Screenshots 10px like app windows,
-        buttons 8px, phones 24px. Mono only for real file names and versions.
-        Motion: the "line" in GrabLine. A progress line under the top bar
-        follows the scroll, and screenshots reveal top to bottom as they
-        come into view, like a download finishing.
-      */
-      :root {
-        --paper: #0a0d14;
-        --white: #111724;
-        --ink: #e8eef8;
-        --muted: #9aa6ba;
-        --line: #222b3b;
-        --blue: #2563eb;
-        --blue-dark: #3b7af5;
-        --link: #6ea2ff;
-        --night: #0f1a33;
-        --night-line: #2a3a5e;
-        --night-muted: #b3bed2;
-        --frame: #2b3650;
-        --sans: "IBM Plex Sans", system-ui, sans-serif;
-        --mono: "IBM Plex Mono", ui-monospace, monospace;
-        --gutter: max(20px, calc((100vw - 1120px) / 2));
-        --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
-        scroll-padding-top: 76px;
-      }
-      body {
-        margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font: 400 17px/1.6 var(--sans);
-        -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
-      }
-      img,
-      svg {
-        display: block;
-        max-width: 100%;
-      }
-      img {
-        height: auto;
-      }
-      picture {
-        display: block;
-        min-width: 0;
-      }
-      a {
-        color: inherit;
-      }
-      p,
-      h1,
-      h2,
-      h3,
-      ul,
-      ol,
-      dl,
-      dd {
-        margin: 0;
-      }
-      h2 {
-        font-size: clamp(1.75rem, 3vw, 2.35rem);
-        font-weight: 600;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
-      }
-      h3 {
-        font-size: 1.08rem;
-        font-weight: 600;
-        line-height: 1.3;
-      }
-      :focus-visible {
-        outline: 2px solid var(--blue);
-        outline-offset: 3px;
-        border-radius: 4px;
-      }
-      .skip {
-        position: absolute;
-        left: -9999px;
-        z-index: 100;
-        padding: 10px 14px;
-        background: var(--blue);
-        color: #fff;
-      }
-      .skip:focus {
-        left: 12px;
-        top: 12px;
-      }
-      .pad {
-        padding-inline: var(--gutter);
-      }
-      .link {
-        color: var(--link);
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
-      }
-      .link:hover {
-        color: #fff;
-      }
-      .mono {
-        font-family: var(--mono);
-        font-size: 0.86em;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 48px;
-        padding: 0 20px;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        font: 600 1rem var(--sans);
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-      .btn svg {
-        width: 18px;
-        height: 18px;
-        fill: currentColor;
-        flex: none;
-      }
-      .btn-blue {
-        background: var(--blue);
-        color: #fff;
-      }
-      .btn-blue:hover {
-        background: var(--blue-dark);
-      }
-      .btn-plain {
-        border-color: var(--line);
-        background: var(--white);
-        color: var(--ink);
-      }
-      .btn-plain:hover {
-        border-color: var(--link);
-      }
-      .btn .ver {
-        font-family: var(--mono);
-        font-weight: 400;
-        font-size: 0.85rem;
-        opacity: 0.8;
-      }
-
-      /* Top bar */
-      .bar {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 60px;
-        background: color-mix(in srgb, var(--paper) 92%, transparent);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--line);
-      }
-      .bar .home {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-weight: 700;
-        text-decoration: none;
-        letter-spacing: -0.01em;
-      }
-      .bar .home img {
-        width: 26px;
-        height: 26px;
-      }
-      .bar nav {
-        display: flex;
-        gap: 4px;
-        margin-left: auto;
-      }
-      .bar nav a {
-        padding: 8px 12px;
-        border-radius: 6px;
-        color: var(--muted);
-        font-size: 0.95rem;
-        font-weight: 500;
-        text-decoration: none;
-      }
-      .bar nav a:hover {
-        color: var(--ink);
-        background: var(--white);
-      }
-
-      /* Hero: name on the left, the download on the right, the product below */
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 24px 48px;
-        align-items: end;
-        padding-block: 72px 120px;
-      }
-      .hero .icon {
-        width: 64px;
-        height: 64px;
-      }
-      .hero h1 {
-        margin-top: 18px;
-        font-size: clamp(3rem, 7vw, 5.2rem);
-        font-weight: 700;
-        line-height: 0.95;
-        letter-spacing: -0.04em;
-      }
-      .hero .what {
-        margin-top: 16px;
-        font-size: 1.25rem;
-        line-height: 1.45;
-        color: var(--muted);
-        max-width: 30ch;
-      }
-      .hero .action {
-        text-align: right;
-      }
-      .hero .req {
-        margin-top: 12px;
-        font-size: 0.9rem;
-        color: var(--muted);
-      }
-      .hero .req a {
-        color: var(--muted);
-      }
-      /* PC and phone side by side at the same height, never overlapping:
-         1600x833 next to 540x1200 means the phone column is 0.234 of the PC. */
-      .stage {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.234fr);
-        gap: 28px;
-        align-items: center;
-        margin-top: 40px;
-      }
-      .stage .shot {
-        border-radius: 10px;
-        box-shadow: 0 40px 100px -40px rgba(37, 99, 235, 0.45), 0 0 0 1px var(--frame);
-      }
-      .stage .phone {
-        border-radius: 24px;
-        border: 6px solid #1c2334;
-        box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85);
-      }
-
-      /* What it downloads: plain text, four kinds */
-      .kinds {
-        padding-block: 24px 96px;
-      }
-      .kinds h2 {
-        max-width: 22ch;
-      }
-      .kinds dl {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 64px;
-        margin-top: 40px;
-        border-top: 1px solid var(--line);
-      }
-      .kinds dl div {
-        padding: 26px 0 28px;
-        border-bottom: 1px solid var(--line);
-      }
-      .kinds dd {
-        margin-top: 6px;
-        color: var(--muted);
-        max-width: 46ch;
-      }
-      .kinds .also {
-        margin-top: 24px;
-        color: var(--muted);
-      }
-
-      /* The one dark band: phone and PC */
-      .band {
-        background: var(--night);
-        color: #eef2f9;
-        padding-block: 104px 120px;
-        overflow: hidden;
-      }
-      .band-in {
-        display: grid;
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-        gap: 64px;
-        align-items: center;
-      }
-      .band p {
-        margin-top: 18px;
-        color: var(--night-muted);
-        max-width: 44ch;
-      }
-      .band p strong {
-        color: #fff;
-        font-weight: 600;
-      }
-      .band .btn {
-        margin-top: 32px;
-      }
-      .band .btn-plain {
-        background: transparent;
-        color: #fff;
-        border-color: var(--night-line);
-      }
-      .band .btn-plain:hover {
-        border-color: #fff;
-      }
-      .band .acts {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-      .band .acts .btn {
-        margin-top: 32px;
-      }
-      /* Same rule in the band: 1600x1000 next to the phone, phone 0.28 of it. */
-      .duo {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.28fr);
-        gap: 20px;
-        align-items: center;
-      }
-      .duo .pc {
-        border-radius: 10px;
-        box-shadow: 0 0 0 1px var(--night-line);
-      }
-      .duo .phone {
-        border-radius: 24px;
-        border: 6px solid #232c40;
-        box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
-      }
-      .band .note {
-        margin-top: 28px;
-        font-size: 0.92rem;
-      }
-
-      /* Feature showcases */
-      .show {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-        gap: 72px;
-        align-items: center;
-        padding-block: 40px 96px;
-      }
-      .show .shot {
-        border-radius: 10px;
-        box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--frame);
-      }
-      .show p {
-        margin-top: 16px;
-        color: var(--muted);
-        max-width: 46ch;
-      }
-      .show .small {
-        font-size: 0.92rem;
-      }
-      .show.flip {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-      }
-      .show.flip .shot-wrap {
-        order: 2;
-      }
-      .index {
-        padding-block: 40px 112px;
-      }
-      .groups {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 40px;
-        margin-top: 36px;
-        padding-top: 28px;
-        border-top: 1px solid var(--line);
-      }
-      .groups ul {
-        margin-top: 12px;
-        padding: 0;
-        list-style: none;
-        display: grid;
-        gap: 10px;
-        color: var(--muted);
-        font-size: 0.97rem;
-      }
-      .phone-list {
-        margin-top: 22px;
-        padding-left: 1.1em;
-        display: grid;
-        gap: 8px;
-        color: var(--night-muted);
-      }
-      .phone-list li::marker {
-        color: var(--link);
-      }
-
-      /* Extension */
-      .ext {
-        display: grid;
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        gap: 72px;
-        align-items: center;
-        padding-block: 120px;
-      }
-      .ext .popup {
-        width: min(360px, 100%);
-        justify-self: center;
-        border-radius: 10px;
-        box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--frame);
-      }
-      .ext p {
-        margin-top: 18px;
-        color: var(--muted);
-        max-width: 46ch;
-      }
-      .ext ul {
-        margin-top: 22px;
-        padding-left: 1.1em;
-        color: var(--muted);
-        display: grid;
-        gap: 8px;
-      }
-      .ext li::marker {
-        color: var(--link);
-      }
-      .ext .acts {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 30px;
-      }
-
-      /* Downloads: a real list */
-      .get {
-        background: var(--white);
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-        padding-block: 96px;
-      }
-      .get .sub {
-        margin-top: 10px;
-        color: var(--muted);
-      }
-      .list {
-        margin-top: 36px;
-        list-style: none;
-        padding: 0;
-        border-top: 1px solid var(--line);
-      }
-      .item {
-        display: grid;
-        grid-template-columns: 36px 230px minmax(0, 1fr) auto;
-        gap: 20px;
-        align-items: center;
-        padding: 20px 0;
-        border-bottom: 1px solid var(--line);
-      }
-      .item .logo {
-        width: 26px;
-        height: 26px;
-        fill: var(--ink);
-      }
-      .item .os {
-        font-weight: 600;
-      }
-      .item .os small {
-        display: block;
-        font-weight: 400;
-        font-size: 0.88rem;
-        color: var(--muted);
-      }
-      .item .file {
-        color: var(--muted);
-        overflow-wrap: anywhere;
-      }
-      .item .acts {
-        display: flex;
-        gap: 10px;
-        justify-content: flex-end;
-        flex-wrap: wrap;
-      }
-      .item .acts .btn {
-        min-height: 42px;
-        padding: 0 16px;
-        font-size: 0.95rem;
-      }
-      .item.mine {
-        background: linear-gradient(90deg, rgba(37, 99, 235, 0.14), transparent 70%);
-      }
-      .item .tag {
-        display: none;
-      }
-      .item.mine .tag {
-        display: inline-block;
-        margin-left: 8px;
-        padding: 1px 8px;
-        border-radius: 999px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 0.74rem;
-        font-weight: 600;
-        vertical-align: 2px;
-      }
-      .android-note {
-        margin-top: 4px;
-        font-size: 0.88rem;
-      }
-      .android-note a {
-        color: var(--link);
-      }
-      .get .fine {
-        margin-top: 24px;
-        max-width: 80ch;
-        font-size: 0.92rem;
-        color: var(--muted);
-      }
-      .get .fine b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-
-      /* Closing: privacy, questions, support */
-      .close {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 72px;
-        padding-block: 104px 88px;
-      }
-      .close h2 {
-        font-size: 1.5rem;
-      }
-      .close .facts {
-        margin-top: 20px;
-        display: grid;
-        gap: 14px;
-        color: var(--muted);
-      }
-      .close .facts b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      .qa {
-        border-bottom: 1px solid var(--line);
-      }
-      .qa:first-of-type {
-        margin-top: 16px;
-        border-top: 1px solid var(--line);
-      }
-      .qa summary {
-        cursor: pointer;
-        padding: 16px 0;
-        font-weight: 600;
-        list-style-position: outside;
-      }
-      .qa summary::marker {
-        color: var(--link);
-      }
-      .qa p {
-        padding: 0 0 18px;
-        color: var(--muted);
-      }
-      footer {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px 24px;
-        padding-block: 28px 40px;
-        border-top: 1px solid var(--line);
-        font-size: 0.9rem;
-        color: var(--muted);
-      }
-      footer nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 18px;
-        margin-left: auto;
-      }
-      footer a {
-        color: var(--muted);
-        text-decoration: none;
-      }
-      footer a:hover {
-        color: var(--ink);
-        text-decoration: underline;
-      }
-
-      /* Motion */
-      @media (prefers-reduced-motion: no-preference) {
-        /* The logo's arrow drops in, then the product loads. */
-        .hero .icon {
-          animation: drop 0.7s var(--ease) both;
-        }
-        .hero h1,
-        .hero .what,
-        .hero .action {
-          animation: rise 0.8s 0.1s var(--ease) both;
-        }
-        .stage .shot {
-          animation: load 1.1s 0.25s var(--ease) both;
-        }
-        .stage .phone {
-          animation: rise 0.9s 0.7s var(--ease) both;
-        }
-        /* Screenshots further down load in from top to bottom when seen. */
-        .js .reveal {
-          clip-path: inset(0 0 100% 0 round 10px);
-          transition: clip-path 1.1s var(--ease);
-        }
-        .js .reveal.in {
-          clip-path: inset(0 0 0 0 round 10px);
-        }
-        /* A progress line under the top bar fills as you scroll. */
-        @supports (animation-timeline: scroll()) {
-          .bar::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -1px;
-            height: 2px;
-            background: var(--blue);
-            transform-origin: 0 50%;
-            animation: fill linear both;
-            animation-timeline: scroll(root);
-          }
-        }
-        .btn-blue {
-          transition: background 0.2s, box-shadow 0.25s;
-        }
-        .btn-blue:hover {
-          box-shadow: 0 8px 24px -8px rgba(37, 99, 235, 0.8);
-        }
-      }
-      @keyframes drop {
-        from {
-          opacity: 0;
-          transform: translateY(-18px);
-        }
-      }
-      @keyframes rise {
-        from {
-          opacity: 0;
-          transform: translateY(16px);
-        }
-      }
-      @keyframes load {
-        from {
-          clip-path: inset(0 0 100% 0 round 10px);
-        }
-        to {
-          clip-path: inset(0 0 0 0 round 10px);
-        }
-      }
-      @keyframes fill {
-        from {
-          transform: scaleX(0);
-        }
-        to {
-          transform: scaleX(1);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-      }
-
-      @media (max-width: 960px) {
-        .hero {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 28px;
-          padding-block: 48px 96px;
-        }
-        .hero .action {
-          text-align: left;
-        }
-        .band-in,
-        .ext,
-        .close {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 48px;
-        }
-        .ext .popup {
-          order: 2;
-        }
-        .show,
-        .show.flip {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 32px;
-        }
-        .show.flip .shot-wrap {
-          order: 0;
-        }
-        .groups {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .item {
-          grid-template-columns: 32px minmax(0, 1fr);
-          gap: 6px 14px;
-        }
-        .item .file,
-        .item .acts {
-          grid-column: 2;
-        }
-        .item .acts {
-          justify-content: flex-start;
-          margin-top: 8px;
-        }
-      }
-      @media (max-width: 640px) {
-        body {
-          font-size: 16px;
-        }
-        .bar nav a:not(.keep) {
-          display: none;
-        }
-        .kinds dl,
-        .groups {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        /* On a phone the PC and phone shots stack, each at a size you can read.
-           The PC shots switch to narrower crops of the same window. */
-        .stage,
-        .duo {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 28px;
-        }
-        .stage {
-          margin-top: 8px;
-        }
-        .hero {
-          padding-block: 40px 72px;
-        }
-        .kinds {
-          padding-bottom: 64px;
-        }
-        .show {
-          padding-block: 16px 72px;
-        }
-        .index {
-          padding-block: 16px 80px;
-        }
-        .ext .popup {
-          width: min(320px, 100%);
-        }
-        .stage .phone,
-        .duo .phone {
-          justify-self: center;
-          width: min(66%, 280px);
-        }
-        .band,
-        .get {
-          padding-block: 72px;
-        }
-        .ext,
-        .close {
-          padding-block: 80px;
-        }
-        footer nav {
-          margin-left: 0;
-        }
-      }
-    </style>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="bar pad">
-      <a class="home" href="#top"><img src="assets/logo.png?v=7" width="26" height="26" alt="" />GrabLine</a>
-      <nav aria-label="Main">
-        <a href="#phone">Android</a>
-        <a href="#extension">Extension</a>
-        <a class="keep" href="#download">Download</a>
-        <a href="https://github.com/GrabLine/GrabLine" target="_blank" rel="noopener">GitHub</a>
-      </nav>
+
+    <header class="bar" id="bar">
+      <div class="wrap">
+        <a class="home" href="#top"><img src="assets/logo.png" width="30" height="30" alt="" />GrabLine</a>
+        <nav aria-label="Main">
+          <a href="#app">Features</a>
+          <a href="#phone">Phone</a>
+          <a href="#extension">Extension</a>
+          <a href="https://github.com/GrabLine/GrabLine">GitHub</a>
+          <a class="cta" href="#download">Download</a>
+        </nav>
+      </div>
     </header>
 
-    <main id="main">
-      <section class="hero pad" id="top">
-        <div>
-          <img class="icon" src="assets/logo.png?v=7" width="64" height="64" alt="" />
-          <h1>GrabLine</h1>
-          <p class="what">Fast, free downloads on your PC and your Android phone.</p>
-        </div>
-        <div class="action">
-          <a class="btn btn-blue" id="heroDownload" href="#download"><span id="heroLabel">Download</span> <span class="ver" id="heroVer"></span></a>
-          <p class="req" id="heroReq">
-            Windows, macOS, Linux and Android.
-            <a href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">Release notes</a>
-          </p>
-        </div>
-        <div class="stage">
-          <picture>
-            <source media="(max-width: 640px)" srcset="assets/shot-downloads-m.webp" width="920" height="490" />
-            <img class="shot" src="assets/shot-downloads.webp" width="1600" height="833" alt="GrabLine on a PC with downloads in progress" fetchpriority="high" />
-          </picture>
-          <img class="phone" src="assets/phone-downloads.webp" width="540" height="1200" alt="GrabLine for Android with downloads in progress" />
-        </div>
-      </section>
-
-      <section class="kinds pad" aria-labelledby="kinds-title">
-        <h2 id="kinds-title">One app for files, video, torrents and servers</h2>
-        <dl>
-          <div>
-            <dt><h3>Big files, fast</h3></dt>
-            <dd>Every file is split across up to 32 connections. A dropped connection or a restart picks up exactly where it left off.</dd>
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" data-bar="blue">
+        <div class="wrap">
+          <div class="hero-copy">
+            <h1>The download manager that holds&nbsp;on.</h1>
+            <p class="lead">GrabLine downloads files, video and torrents on your PC and your Android phone. When the connection drops, it picks up where it left off.</p>
+            <a class="btn btn-white btn-big" id="heroDownload" href="#download"><span id="heroLabel">Download GrabLine</span></a>
+            <p class="req" id="heroReq">Free and open source, for Windows, macOS, Linux and Android.</p>
           </div>
-          <div>
-            <dt><h3>Video and audio</h3></dt>
-            <dd>Paste a link from more than 1000 sites and choose the quality, or keep only the audio as MP3, M4A or FLAC.</dd>
-          </div>
-          <div>
-            <dt><h3>Torrents</h3></dt>
-            <dd>Magnets, torrent files, RSS feeds and watch folders. Pick the files you want and stop seeding at the ratio you set.</dd>
-          </div>
-          <div>
-            <dt><h3>Servers and shared links</h3></dt>
-            <dd>SFTP, FTP, WebDAV and S3, plus Google Drive and Dropbox links. Saved passwords live in your system keychain.</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="show pad" aria-labelledby="video-title">
-        <img class="shot reveal" src="assets/shot-quality.webp" width="690" height="558" alt="Choosing a video quality, subtitles and a clip range in GrabLine" loading="lazy" />
-        <div>
-          <h2 id="video-title">Choose the quality before it downloads</h2>
-          <p>GrabLine reads the page and lists every format it offers, with the size of each. Pick 4K or 720p, add subtitles, keep the chapters, skip sponsor segments, or save only the part between two timestamps.</p>
-          <p class="small">Powered by yt-dlp and FFmpeg, which GrabLine fetches the first time a video needs them.</p>
-        </div>
-      </section>
-
-      <section class="show flip pad" aria-labelledby="queues-title">
-        <picture class="shot-wrap">
-          <source media="(max-width: 640px)" srcset="assets/shot-queues-m.webp" width="838" height="600" />
-          <img class="shot reveal" src="assets/shot-queues.webp" width="1600" height="583" alt="The queue manager with Movies, Games and Music queues" loading="lazy" />
-        </picture>
-        <div>
-          <h2 id="queues-title">Queues that run themselves</h2>
-          <p>Sort downloads into named queues. Each one has its own limit, can run only at night, can wait for another to finish, and picks up new files of its type on its own.</p>
-          <p class="small">Add a speed limit for the whole app, one download or one website, and an action for when a queue is done.</p>
-        </div>
-      </section>
-
-      <section class="index pad" aria-labelledby="index-title">
-        <h2 id="index-title">And the rest of the toolbox</h2>
-        <div class="groups">
-          <div>
-            <h3>Finding and adding</h3>
-            <ul>
-              <li>Paste or drop links, or import a whole list</li>
-              <li>Collect every image or link on a page</li>
-              <li>Inspect a page for hidden video streams</li>
-              <li>Watch the clipboard for copied links</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Keeping things tidy</h3>
-            <ul>
-              <li>Folders by category, renaming rules and tags</li>
-              <li>Search, notes and duplicate finder</li>
-              <li>Unpack archives when done (RAR and 7z with 7-Zip)</li>
-              <li>Export and import your history</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Staying safe</h3>
-            <ul>
-              <li>Check SHA-256 and other checksums</li>
-              <li>Optional antivirus or VirusTotal check</li>
-              <li>HTTP and SOCKS proxies for files and torrents</li>
-              <li>A live dashboard for speed, disk and network</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Fitting your desktop</h3>
-            <ul>
-              <li>Light or dark theme with your accent colour</li>
-              <li>Tray icon, notifications and shortcuts</li>
-              <li>Run a command or shut down when finished</li>
-              <li>14 languages, including Arabic and Urdu</li>
-            </ul>
+          <!-- The logo, drawn as parts: the line slides through the fist. The
+               button beside it does the same job, so assistive tech skips this. -->
+          <div class="grip" id="grip" aria-hidden="true">
+            <svg viewBox="180 0 580 960" focusable="false">
+              <g class="pull" id="pull">
+                <g class="rope">
+                  <rect x="512" y="-2400" width="74" height="3140" />
+                  <path d="M408 720H686C705 720 714 741 703 755L568 914C556 929 539 929 527 914L391 755C380 741 389 720 408 720Z" />
+                </g>
+                <g class="fist">
+                  <path d="M213 467L292 441Q304 437 312 427L404 299Q424 270 462 269C510 270 590 292 604 309C612 319 615 335 615 352C613 390 594 415 568 415C543 414 527 396 526 372L499 368C490 440 462 492 415 517C446 518 470 508 487 491V645C458 660 424 661 388 651Q374 648 363 652L265 681C252 685 243 677 241 667L200 491C198 479 204 470 213 467Z" />
+                  <path d="M630 350H690A34 34 0 0 1 690 418H604C622 401 631 378 630 350Z" />
+                  <rect x="559" y="432" width="167" height="64" rx="32" />
+                  <rect x="560" y="510" width="160" height="63" rx="31.5" />
+                  <rect x="569" y="587" width="143" height="58" rx="29" />
+                </g>
+              </g>
+            </svg>
+            <p class="grip-hint" id="gripHint">Pull the line to download</p>
           </div>
         </div>
       </section>
 
-      <section class="band" id="phone" aria-labelledby="phone-title">
-        <div class="band-in pad">
-          <div>
-            <h2 id="phone-title">Start it on your phone. Let the PC do the work.</h2>
-            <p>Share a link from any app to GrabLine and choose <strong>this phone</strong> or <strong>your PC</strong>. Big files go to the PC at home while you watch the progress, pause or retry from the sofa.</p>
-            <ul class="phone-list">
-              <li>A full download manager on its own: files, video, torrents and servers</li>
-              <li>Copy a finished file from the PC to the phone, checked with SHA-256</li>
-              <li>Opens file links from other apps, and has a widget and a quick tile</li>
-              <li>Pair a second PC and send downloads between computers too</li>
-            </ul>
-            <div class="acts">
-              <a class="btn btn-blue" href="#download">Get the Android app</a>
+      <section class="split" id="how" data-bar="dark" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="split-head">
+            <h2 id="how-title">One file, many lines</h2>
+            <p>GrabLine splits a file into parts and fetches them side by side. If a line finishes early, it takes over part of the slowest one. Pull the plug and see what happens.</p>
+          </div>
+          <div class="demo" id="demo">
+            <canvas id="lines" role="img" aria-label="Demonstration: several lines each filling their own part of one file"></canvas>
+            <div class="demo-panel">
+              <p class="demo-status"><b id="demoPct">0%</b> <span id="demoText">Ready</span></p>
+              <label class="demo-range"><span>Connections <output id="demoCount" for="demoRange">8</output></span>
+                <input type="range" id="demoRange" min="1" max="32" value="8" />
+              </label>
+              <button type="button" class="btn btn-line" id="demoBtn">Pull the plug</button>
             </div>
-            <p class="note">Pairing takes one QR code and stays on your Wi-Fi, encrypted, with no account or cloud server in between.</p>
+            <p class="visually-hidden" id="demoLive" aria-live="polite"></p>
           </div>
-          <div class="duo">
-            <picture>
-              <source media="(max-width: 640px)" srcset="assets/shot-devices-m.webp" width="1012" height="656" />
-              <img class="pc reveal" src="assets/shot-devices.webp" width="1600" height="1000" alt="The Devices page on the PC showing downloads running on a paired phone" loading="lazy" />
-            </picture>
-            <img class="phone" src="assets/phone-share.webp" width="540" height="1200" alt="Sharing a link on the phone and choosing to download it on the PC" loading="lazy" />
+          <p class="foot">This is a demonstration, not a speed test. More connections help most when a server limits each one. GrabLine starts with 8 and goes up to 32.</p>
+        </div>
+      </section>
+
+      <section class="app" id="app" data-bar="dark" aria-labelledby="app-title">
+        <div class="wrap">
+          <h2 id="app-title">What you get on the PC</h2>
+          <div class="tour">
+            <div class="tabs" role="tablist" aria-label="Parts of the app" aria-orientation="vertical">
+              <button type="button" role="tab" id="tab-list" aria-controls="pane-list" aria-selected="true">Downloads</button>
+              <button type="button" role="tab" id="tab-video" aria-controls="pane-video" aria-selected="false" tabindex="-1">Video and audio</button>
+              <button type="button" role="tab" id="tab-queues" aria-controls="pane-queues" aria-selected="false" tabindex="-1">Queues</button>
+              <button type="button" role="tab" id="tab-dash" aria-controls="pane-dash" aria-selected="false" tabindex="-1">Dashboard</button>
+            </div>
+            <div class="panes">
+              <div class="pane on" role="tabpanel" id="pane-list" aria-labelledby="tab-list" tabindex="0">
+                <picture>
+                  <source media="(max-width: 640px)" srcset="assets/shot-downloads-m.webp" width="920" height="490" />
+                  <img src="assets/shot-downloads.webp" width="1600" height="833" alt="The GrabLine window with five downloads running, each with its size, progress, speed and time left" loading="lazy" />
+                </picture>
+                <p>Everything in one list, with speed, size and time left. Search it, tag it, sort files into folders by type, and find duplicates.</p>
+              </div>
+              <div class="pane" role="tabpanel" id="pane-video" aria-labelledby="tab-video" tabindex="0">
+                <div class="dialog">
+                  <img class="behind" src="assets/shot-downloads.webp" width="1600" height="833" alt="" loading="lazy" />
+                  <img class="front" src="assets/shot-quality.webp" width="690" height="558" alt="Choosing 1080p from a list of qualities, with subtitles, chapters and a clip range" loading="lazy" />
+                </div>
+                <p>Paste a link from more than 1000 sites and see every quality with its size. Keep only the audio as MP3, M4A or FLAC, add subtitles, skip sponsor segments, or save just the part between two times.</p>
+              </div>
+              <div class="pane" role="tabpanel" id="pane-queues" aria-labelledby="tab-queues" tabindex="0">
+                <picture>
+                  <source media="(max-width: 640px)" srcset="assets/shot-queues-m.webp" width="838" height="600" />
+                  <img src="assets/shot-queues.webp" width="1600" height="583" alt="The queue manager with Movies, Games and Music queues" loading="lazy" />
+                </picture>
+                <p>Let films download from 1 to 7 at night and games start after them. Each queue has its own limit and can pick up new files of its type.</p>
+              </div>
+              <div class="pane" role="tabpanel" id="pane-dash" aria-labelledby="tab-dash" tabindex="0">
+                <img src="assets/shot-dashboard.webp" srcset="assets/shot-dashboard-900.webp 900w, assets/shot-dashboard.webp 1600w" sizes="(max-width: 1000px) 100vw, 990px" width="1600" height="917" alt="The dashboard with speed, volume and one-minute graphs for download, processor and disk" loading="lazy" />
+                <p>See what your connection and your disk are doing right now, and how much you downloaded today, this week and in total.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="ext pad" id="extension" aria-labelledby="ext-title">
-        <img class="popup reveal" src="assets/ext-popup.webp" width="680" height="1080" alt="The GrabLine Connect popup listing videos found on a web page" loading="lazy" />
-        <div>
-          <h2 id="ext-title">A download button on every video</h2>
-          <p>GrabLine Connect puts a small button on the videos, audio and links you come across, and its popup lists every file it found in the tab. One click sends it to GrabLine with the right quality and cookies.</p>
-          <ul>
-            <li>Works in Firefox, Chrome, Edge and Brave</li>
-            <li>Can take over your browser's own downloads</li>
-            <li>Shows progress right on the page, if you like</li>
-            <li>Talks only to GrabLine on your computer, never to a server</li>
+      <section class="phone" id="phone" data-bar="light" aria-labelledby="phone-title">
+        <div class="wrap">
+          <div class="phone-copy">
+            <h2 id="phone-title">Share it on your phone. Choose where it lands.</h2>
+            <p>GrabLine for Android downloads on its own. Pair it with your PC and every link gets a second option: keep it on the phone, or send it home.</p>
+            <fieldset class="where" id="where">
+              <legend>Download on</legend>
+              <label><input type="radio" name="where" value="phone" /><span>This phone</span></label>
+              <label><input type="radio" name="where" value="pc" checked /><span>Studio PC</span></label>
+            </fieldset>
+            <p class="where-text" id="whereText" aria-live="polite">The PC downloads it. You can watch, pause or retry it from the phone.</p>
+          </div>
+          <div class="stage" id="stage" data-where="pc">
+            <img class="stage-pc" src="assets/shot-devices.webp" srcset="assets/shot-devices-900.webp 900w, assets/shot-devices.webp 1600w" sizes="(max-width: 1000px) 100vw, 660px" width="1600" height="1000" alt="The Devices page on the PC with a paired phone and its downloads" loading="lazy" />
+            <svg class="stage-line" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="100" vector-effect="non-scaling-stroke" d="M170 470C330 580 330 420 470 440S640 500 690 330" />
+            </svg>
+            <div class="stage-phone">
+              <img class="s-share" src="assets/phone-share.webp" width="540" height="1200" alt="Sharing a link to GrabLine on the phone and choosing the PC" loading="lazy" />
+              <img class="s-list" src="assets/phone-downloads.webp" width="540" height="1200" alt="" loading="lazy" />
+            </div>
+            <span class="chip mono" id="chip" aria-hidden="true">blender-4.2.3.zip</span>
+          </div>
+          <ul class="points">
+            <li><b>One QR code to pair.</b> No account, and no cloud server in between.</li>
+            <li><b>Stays on your Wi-Fi.</b> The connection between the devices is encrypted.</li>
+            <li><b>Copies files back.</b> Move a finished file from the PC to the phone, checked with SHA-256.</li>
+            <li><b>PC to PC too.</b> Pair a second computer and send downloads between them.</li>
           </ul>
-          <div class="acts">
-            <a class="btn btn-plain" href="https://addons.mozilla.org/en-US/firefox/addon/grabline-connect/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.824 7.287c.008 0 .004 0 0 0zm-2.8-1.4c.006 0 .003 0 0 0zm16.754 2.161c-.505-1.215-1.53-2.528-2.333-2.943.654 1.283 1.033 2.57 1.177 3.53l.002.02c-1.314-3.278-3.544-4.6-5.366-7.477-.091-.147-.184-.292-.273-.446a3.545 3.545 0 01-.13-.24 2.118 2.118 0 01-.172-.46.03.03 0 00-.027-.03.038.038 0 00-.021 0l-.006.001a.037.037 0 00-.01.005L15.624 0c-2.585 1.515-3.657 4.168-3.932 5.856a6.197 6.197 0 00-2.305.587.297.297 0 00-.147.37c.057.162.24.24.396.17a5.622 5.622 0 012.008-.523l.067-.005a5.847 5.847 0 011.957.222l.095.03a5.816 5.816 0 01.616.228c.08.036.16.073.238.112l.107.055a5.835 5.835 0 01.368.211 5.953 5.953 0 012.034 2.104c-.62-.437-1.733-.868-2.803-.681 4.183 2.09 3.06 9.292-2.737 9.02a5.164 5.164 0 01-1.513-.292 4.42 4.42 0 01-.538-.232c-1.42-.735-2.593-2.121-2.74-3.806 0 0 .537-2 3.845-2 .357 0 1.38-.998 1.398-1.287-.005-.095-2.029-.9-2.817-1.677-.422-.416-.622-.616-.8-.767a3.47 3.47 0 00-.301-.227 5.388 5.388 0 01-.032-2.842c-1.195.544-2.124 1.403-2.8 2.163h-.006c-.46-.584-.428-2.51-.402-2.913-.006-.025-.343.176-.389.206-.406.29-.787.616-1.136.974-.397.403-.76.839-1.085 1.303a9.816 9.816 0 00-1.562 3.52c-.003.013-.11.487-.19 1.073-.013.09-.026.181-.037.272a7.8 7.8 0 00-.069.667l-.002.034-.023.387-.001.06C.386 18.795 5.593 24 12.016 24c5.752 0 10.527-4.176 11.463-9.661.02-.149.035-.298.052-.448.232-1.994-.025-4.09-.753-5.844z"/></svg>Add to Firefox</a>
+        </div>
+      </section>
+
+      <section class="ext" id="extension" data-bar="light" aria-labelledby="ext-title">
+        <div class="wrap">
+          <div class="ext-shot"><img src="assets/ext-popup.webp" width="680" height="1080" alt="The GrabLine Connect popup listing two videos, a soundtrack and subtitles found on a web page" loading="lazy" /></div>
+          <div class="ext-copy">
+            <h2 id="ext-title">Grab it straight from the page</h2>
+            <p>The GrabLine Connect extension puts a small download button on videos, audio and links, and lists every file it found in the tab. One click hands it to GrabLine.</p>
+            <p>It can also take over your browser's own downloads. It talks only to GrabLine on your computer.</p>
+            <p class="acts">
+              <a class="btn btn-blue" href="https://addons.mozilla.org/en-US/firefox/addon/grabline-connect/">Add to Firefox</a>
+              <a class="btn btn-quiet" href="https://github.com/GrabLine/GrabLine/blob/main/extension/README.md">Set up in Chrome, Edge or Brave</a>
+            </p>
           </div>
         </div>
       </section>
 
-      <section class="get" id="download" aria-labelledby="get-title">
-        <div class="pad">
-          <h2 id="get-title">Download</h2>
-          <p class="sub">Version <span class="mono" id="dlVersion">1.33.1</span> for desktop. Everything is included, so there is nothing else to install.</p>
-          <ul class="list" id="dlGrid">
-            <li class="item plat" data-os="windows">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>
-              <div class="os">Windows<span class="tag">This device</span><small>Windows 10 or 11, 64-bit</small></div>
-              <span class="file mono" data-file>Installer and portable zip</span>
+      <section class="takes" id="takes" data-bar="light" aria-labelledby="takes-title">
+        <div class="wrap">
+          <h2 id="takes-title">What you can give it</h2>
+          <dl>
+            <div><dt>A web link</dt><dd>Paste it, drop it, copy it, or import a whole list. GrabLine can check the finished file against a SHA-256 checksum and unpack archives.</dd></div>
+            <div><dt>A video or audio page</dt><dd>Video, music and playlists, with subtitles and chapters. For awkward pages, it can look for hidden streams.</dd></div>
+            <div><dt>A torrent</dt><dd>Magnets, torrent files, RSS feeds and watch folders. Pick the files you want and stop seeding at the ratio you set.</dd></div>
+            <div><dt>A server</dt><dd>SFTP, FTP, WebDAV and S3. Saved passwords live in your system keychain.</dd></div>
+            <div><dt>A shared file</dt><dd>Google Drive and Dropbox links.</dd></div>
+            <div><dt>A page full of things</dt><dd>Collect every image or link on it, then choose what to keep.</dd></div>
+          </dl>
+          <p class="also">It also has light and dark themes, speed limits per app, file or website, proxies, an optional antivirus or VirusTotal check, and 14 languages, including Arabic and Urdu.</p>
+        </div>
+      </section>
+
+      <section class="get" id="download" data-bar="blue" aria-labelledby="get-title">
+        <div class="wrap">
+          <div class="get-head">
+            <h2 id="get-title">Get GrabLine</h2>
+            <p>Version <span data-stamp="desktop-version">1.33.2</span> for computers, <span data-stamp="android-version">0.1.7</span> for Android.</p>
+          </div>
+          <ul class="files" id="files">
+            <li data-os="windows">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>
+              <div class="os"><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div>
               <div class="acts">
-                <a class="btn btn-blue" data-dl href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">Installer</a>
-                <a class="btn btn-plain" data-dl-alt href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">Portable zip</a>
+                <a class="btn btn-white" data-asset="windows-setup" href="https://github.com/GrabLine/GrabLine/releases/latest">Installer <span class="size mono" data-size="windows-setup"></span></a>
+                <a class="btn btn-ghost" data-asset="windows-portable" href="https://github.com/GrabLine/GrabLine/releases/latest">Portable zip</a>
               </div>
+              <p class="hint">Windows may show a blue warning, because the app is not code signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
             </li>
-            <li class="item plat" data-os="mac">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-              <div class="os">macOS<span class="tag">This device</span><small>Apple Silicon (M1 and later)</small></div>
-              <span class="file mono" data-file>Disk image</span>
+            <li data-os="mac">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <div class="os"><h3>macOS</h3><p>Apple Silicon, M1 or later</p></div>
               <div class="acts">
-                <a class="btn btn-blue" data-dl href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">Download DMG</a>
+                <a class="btn btn-white" data-asset="mac-dmg" href="https://github.com/GrabLine/GrabLine/releases/latest">Disk image <span class="size mono" data-size="mac-dmg"></span></a>
               </div>
+              <p class="hint">The app is not code signed yet. The first time, right-click GrabLine and choose <b>Open</b>.</p>
             </li>
-            <li class="item plat" data-os="linux">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>
-              <div class="os">Linux<span class="tag">This device</span><small>x86-64, Ubuntu 22.04 or newer</small></div>
-              <span class="file mono" data-file>AppImage, DEB or <a class="link" id="tarballLink" href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">tar.gz</a></span>
+            <li data-os="linux">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>
+              <div class="os"><h3>Linux</h3><p>x86-64, Ubuntu 22.04 or newer</p></div>
               <div class="acts">
-                <a class="btn btn-blue" data-dl href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">AppImage</a>
-                <a class="btn btn-plain" data-dl-alt href="https://github.com/GrabLine/GrabLine/releases/latest" target="_blank" rel="noopener">DEB</a>
+                <a class="btn btn-white" data-asset="linux-appimage" href="https://github.com/GrabLine/GrabLine/releases/latest">AppImage <span class="size mono" data-size="linux-appimage"></span></a>
+                <a class="btn btn-ghost" data-asset="linux-deb" href="https://github.com/GrabLine/GrabLine/releases/latest">DEB</a>
+                <a class="btn btn-ghost" data-asset="linux-tar" href="https://github.com/GrabLine/GrabLine/releases/latest">tar.gz</a>
               </div>
+              <p class="hint">Make the AppImage executable before you open it.</p>
             </li>
-            <li class="item" id="row-android">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>
-              <div class="os">Android<span class="tag">This device</span><small>Android 8 or later</small></div>
-              <div class="file">
-                <span class="mono" id="apkName">APK for your phone</span>
-                <p class="android-note" id="androidNote" hidden></p>
-              </div>
+            <li data-os="android">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>
+              <div class="os"><h3>Android</h3><p>Android 8 or later</p></div>
               <div class="acts">
-                <a class="btn btn-blue" id="androidDownload" href="https://github.com/GrabLine/grabline-android/releases/latest" target="_blank" rel="noopener">Download APK</a>
+                <a class="btn btn-white" id="apkMain" data-asset="android-arm64" href="https://github.com/GrabLine/grabline-android/releases/latest">APK <span class="size mono" data-size="android-arm64"></span></a>
+                <a class="btn btn-ghost" data-asset="android-universal" href="https://github.com/GrabLine/grabline-android/releases/latest">Universal APK</a>
               </div>
-            </li>
-            <li class="item" id="row-firefox">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.824 7.287c.008 0 .004 0 0 0zm-2.8-1.4c.006 0 .003 0 0 0zm16.754 2.161c-.505-1.215-1.53-2.528-2.333-2.943.654 1.283 1.033 2.57 1.177 3.53l.002.02c-1.314-3.278-3.544-4.6-5.366-7.477-.091-.147-.184-.292-.273-.446a3.545 3.545 0 01-.13-.24 2.118 2.118 0 01-.172-.46.03.03 0 00-.027-.03.038.038 0 00-.021 0l-.006.001a.037.037 0 00-.01.005L15.624 0c-2.585 1.515-3.657 4.168-3.932 5.856a6.197 6.197 0 00-2.305.587.297.297 0 00-.147.37c.057.162.24.24.396.17a5.622 5.622 0 012.008-.523l.067-.005a5.847 5.847 0 011.957.222l.095.03a5.816 5.816 0 01.616.228c.08.036.16.073.238.112l.107.055a5.835 5.835 0 01.368.211 5.953 5.953 0 012.034 2.104c-.62-.437-1.733-.868-2.803-.681 4.183 2.09 3.06 9.292-2.737 9.02a5.164 5.164 0 01-1.513-.292 4.42 4.42 0 01-.538-.232c-1.42-.735-2.593-2.121-2.74-3.806 0 0 .537-2 3.845-2 .357 0 1.38-.998 1.398-1.287-.005-.095-2.029-.9-2.817-1.677-.422-.416-.622-.616-.8-.767a3.47 3.47 0 00-.301-.227 5.388 5.388 0 01-.032-2.842c-1.195.544-2.124 1.403-2.8 2.163h-.006c-.46-.584-.428-2.51-.402-2.913-.006-.025-.343.176-.389.206-.406.29-.787.616-1.136.974-.397.403-.76.839-1.085 1.303a9.816 9.816 0 00-1.562 3.52c-.003.013-.11.487-.19 1.073-.013.09-.026.181-.037.272a7.8 7.8 0 00-.069.667l-.002.034-.023.387-.001.06C.386 18.795 5.593 24 12.016 24c5.752 0 10.527-4.176 11.463-9.661.02-.149.035-.298.052-.448.232-1.994-.025-4.09-.753-5.844z"/></svg>
-              <div class="os">Firefox<small>With the desktop app</small></div>
-              <span class="file">GrabLine Connect on Firefox Add-ons</span>
-              <div class="acts">
-                <a class="btn btn-plain" href="https://addons.mozilla.org/en-US/firefox/addon/grabline-connect/" target="_blank" rel="noopener">Add to Firefox</a>
-              </div>
-            </li>
-            <li class="item" id="row-chrome">
-              <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>
-              <div class="os">Chrome, Edge, Brave<small>With the desktop app</small></div>
-              <span class="file">Open <b>Browser Setup</b> in GrabLine and follow the steps.</span>
-              <div class="acts">
-                <a class="btn btn-plain" href="https://github.com/GrabLine/GrabLine/blob/main/extension/README.md" target="_blank" rel="noopener">Setup guide</a>
-              </div>
+              <p class="hint" id="apkHint">The first one fits most phones. If it does not install, try the universal APK. There are also files for <a data-asset="android-arm32" href="https://github.com/GrabLine/grabline-android/releases/latest">32-bit ARM</a> and <a data-asset="android-x86" href="https://github.com/GrabLine/grabline-android/releases/latest">x86-64</a>.</p>
             </li>
           </ul>
-          <p class="fine">
-            The desktop apps are not code signed yet, so your system asks once. On Windows choose <b>More info</b>, then <b>Run anyway</b>.
-            On macOS, right click GrabLine and choose <b>Open</b>. The first time you pair a phone, Windows asks about the firewall: choose <b>Allow</b>.
-            <a class="link" href="https://github.com/GrabLine/GrabLine/blob/main/docs/install.md" target="_blank" rel="noopener">Install guide</a>
+          <p class="after">
+            <a href="https://github.com/GrabLine/GrabLine/blob/main/docs/install.md">Install guide</a>
+            <a href="https://github.com/GrabLine/GrabLine/releases/latest">Release notes</a>
+            <a data-asset="desktop-sums" href="https://github.com/GrabLine/GrabLine/releases/latest">Checksums for computers</a>
+            <a data-asset="android-sums" href="https://github.com/GrabLine/grabline-android/releases/latest">Checksums for Android</a>
           </p>
         </div>
       </section>
 
-      <section class="close pad" id="faq">
-        <div>
-          <h2>What GrabLine does not do</h2>
-          <div class="facts">
-            <p><b>No ads, no account, no tracking.</b> Nothing about how you use it leaves your devices. <a class="link" href="https://github.com/GrabLine/GrabLine/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></p>
-            <p><b>No internet access to your PC.</b> Paired devices only talk over your own network, and nothing opens a port on your router.</p>
-            <p><b>No DRM removal.</b> Netflix, Disney+, Spotify and similar services are not supported.</p>
-            <p><b>No price.</b> It is open source under AGPL 3.0 and built in spare time. If it helps you, <a class="link" href="https://ko-fi.com/zain021xd" target="_blank" rel="noopener">buy me a coffee</a>.</p>
+      <section class="straight" id="faq" data-bar="dark" aria-labelledby="faq-title">
+        <div class="wrap">
+          <h2 id="faq-title">Before you install it</h2>
+          <div class="qas">
+            <details open><summary>What does it cost?</summary><p>Nothing. There are no ads, no account and no tracking. It is open source under AGPL 3.0 and built in spare time. If it helps you, <a href="https://ko-fi.com/zain021xd">buy me a coffee</a>.</p></details>
+            <details><summary>Do I need the PC app to use the phone app?</summary><p>No. The Android app downloads on its own. Pairing it with a PC lets you send links between them and watch the PC's downloads.</p></details>
+            <details><summary>How do I pair my phone with my PC?</summary><p>Connect both to the same Wi-Fi. On the PC, open <b>Devices</b> and click <b>Pair a phone or PC</b>, then scan the code in the Android app. If the camera does not work, tap <b>Enter the code by hand</b>. Windows asks about the firewall the first time: choose <b>Allow</b>.</p></details>
+            <details><summary>Can someone reach my PC over the internet?</summary><p>Not through GrabLine. Paired devices only talk over your own network, and nothing opens a port on your router. Pairing is off until you turn it on.</p></details>
+            <details><summary>Does it download from Netflix or Spotify?</summary><p>No. GrabLine does not remove DRM, so Netflix, Disney+, Spotify and similar services are not supported.</p></details>
+            <details><summary>Does it need anything else installed?</summary><p>No. The first time a video needs them, GrabLine fetches yt-dlp and FFmpeg itself. Unpacking RAR and 7z files needs 7-Zip.</p></details>
+            <details><summary>Is there an iPhone app?</summary><p>Not at the moment.</p></details>
           </div>
-        </div>
-        <div>
-          <h2>Questions</h2>
-          <details class="qa">
-            <summary>Do I need the PC app to use the phone app?</summary>
-            <p>No. The Android app downloads on its own. Pairing it with a PC adds sending links between them and watching the PC's downloads.</p>
-          </details>
-          <details class="qa">
-            <summary>How do I pair my phone with my PC?</summary>
-            <p>Connect both to the same Wi-Fi. In GrabLine on the PC, open <b>Devices</b> and click <b>Pair a phone or PC</b>, then scan the code in the Android app. If the camera does not work, tap <b>Enter the code by hand</b>.</p>
-          </details>
-          <details class="qa">
-            <summary>Is there an iPhone app?</summary>
-            <p>Not at the moment.</p>
-          </details>
-          <details class="qa">
-            <summary>Where is the source code?</summary>
-            <p>On GitHub: the <a class="link" href="https://github.com/GrabLine/GrabLine" target="_blank" rel="noopener">desktop app and extension</a>, and the <a class="link" href="https://github.com/GrabLine/grabline-android" target="_blank" rel="noopener">Android app</a>.</p>
-          </details>
         </div>
       </section>
     </main>
 
-    <footer class="pad">
-      <span>GrabLine, free and open source</span>
-      <nav aria-label="Footer">
-        <a href="https://github.com/GrabLine/GrabLine/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/GrabLine/GrabLine/issues" target="_blank" rel="noopener">Report a bug</a>
-        <a href="https://github.com/GrabLine/GrabLine/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
-        <a href="https://github.com/GrabLine/GrabLine/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a>
-        <a href="https://github.com/GrabLine/GrabLine/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
-      </nav>
+    <footer data-bar="dark">
+      <div class="wrap">
+        <p>GrabLine is free and open source. Read the code for the <a href="https://github.com/GrabLine/GrabLine">desktop app</a> or the <a href="https://github.com/GrabLine/grabline-android">Android app</a>.</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/GrabLine/GrabLine/discussions/categories/q-a">Ask a question</a>
+          <a href="https://github.com/GrabLine/GrabLine/issues">Report a bug</a>
+          <a href="https://github.com/GrabLine/GrabLine/blob/main/SECURITY.md">Security</a>
+          <a href="https://github.com/GrabLine/GrabLine/blob/main/PRIVACY.md">Privacy</a>
+          <a href="https://github.com/GrabLine/GrabLine/blob/main/LICENSE">License</a>
+        </nav>
+      </div>
     </footer>
-
-    <script>
-      document.documentElement.classList.add("js");
-      // Screenshots load in once they scroll into view.
-      if ("IntersectionObserver" in window) {
-        const seen = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add("in");
-                seen.unobserve(e.target);
-              }
-            }),
-          { threshold: 0.2 }
-        );
-        document.querySelectorAll(".reveal").forEach((el) => seen.observe(el));
-      } else {
-        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
-      }
-
-      // Which device is this? Phones and tablets get no desktop build.
-      function detectOS() {
-        const s = (navigator.userAgent + " " + (navigator.platform || "")).toLowerCase();
-        if (/iphone|ipad|ipod|android/.test(s)) return null;
-        if (s.includes("mac") && navigator.maxTouchPoints > 1) return null; // iPadOS
-        if (s.includes("win")) return "windows";
-        if (s.includes("mac")) return "mac";
-        if (s.includes("linux") || s.includes("x11")) return "linux";
-        return "windows";
-      }
-      const onAndroid = /android/i.test(navigator.userAgent);
-      const osKey = detectOS();
-      const OS = {
-        windows: { name: "Windows", req: "Windows 10 or 11, 64-bit." },
-        mac: { name: "macOS", req: "Macs with Apple Silicon." },
-        linux: { name: "Linux", req: "x86-64, Ubuntu 22.04 or newer." },
-      };
-      const heroBtn = document.getElementById("heroDownload");
-      const heroLabel = document.getElementById("heroLabel");
-      const heroVer = document.getElementById("heroVer");
-      const heroReq = document.getElementById("heroReq");
-      const list = document.getElementById("dlGrid");
-      const releaseNotes = heroReq.querySelector("a");
-
-      function setReq(text) {
-        heroReq.replaceChildren(text + " ", releaseNotes);
-      }
-      if (osKey) {
-        heroLabel.textContent = "Download for " + OS[osKey].name;
-        setReq(OS[osKey].req);
-        const mine = list.querySelector('.plat[data-os="' + osKey + '"]');
-        mine.classList.add("mine");
-        list.prepend(mine);
-      }
-      if (onAndroid) {
-        heroLabel.textContent = "Download for Android";
-        setReq("Android 8 or later.");
-        releaseNotes.href = "https://github.com/GrabLine/grabline-android/releases/latest";
-        const row = document.getElementById("row-android");
-        row.classList.add("mine");
-        list.prepend(row);
-      }
-
-      function matchAsset(assets, os) {
-        const by = (re) => assets.find((a) => re.test(a.name));
-        if (os === "windows") return by(/setup.*\.exe$/i) || by(/\.exe$/i);
-        if (os === "mac") return by(/applesilicon.*\.dmg$/i) || by(/\.dmg$/i);
-        return by(/\.appimage$/i);
-      }
-      function matchAltAsset(assets, os) {
-        const by = (re) => assets.find((a) => re.test(a.name));
-        if (os === "windows") return by(/portable\.zip$/i);
-        if (os === "linux") return by(/\.deb$/i);
-        return null;
-      }
-
-      // latest.json is written once per release by the Pages workflow
-      // (scripts/build_site.py) instead of asking the GitHub API from every
-      // visitor's browser, whose anonymous rate limit is shared per address.
-      fetch("latest.json")
-        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then((rel) => {
-          const assets = rel.assets || [];
-          const version = (rel.tag_name || "").replace(/^v/, "");
-          if (version) document.getElementById("dlVersion").textContent = version;
-          const tarball = assets.find((a) => /linux.*\.tar\.gz$/i.test(a.name));
-          if (tarball) document.getElementById("tarballLink").href = tarball.browser_download_url;
-          list.querySelectorAll(".plat").forEach((row) => {
-            const os = row.getAttribute("data-os");
-            const asset = matchAsset(assets, os);
-            if (asset) {
-              row.querySelector("[data-dl]").href = asset.browser_download_url;
-              if (os !== "linux") row.querySelector("[data-file]").textContent = asset.name;
-            }
-            const alt = matchAltAsset(assets, os);
-            const altBtn = row.querySelector("[data-dl-alt]");
-            if (altBtn && alt) altBtn.href = alt.browser_download_url;
-          });
-          const mine = osKey && matchAsset(assets, osKey);
-          if (mine) {
-            heroBtn.href = mine.browser_download_url;
-            heroVer.textContent = version;
-          }
-        })
-        .catch(() => {
-          // No file or no network: the buttons keep their links to the release page.
-        });
-
-      // Android: the button downloads the APK that fits this phone, straight away.
-      // android-latest.json is written at deploy time, like latest.json above.
-      const androidBtn = document.getElementById("androidDownload");
-      const androidNote = document.getElementById("androidNote");
-      const RELEASES = "https://github.com/GrabLine/grabline-android/releases/latest";
-
-      // abi stays null when the browser does not say (Firefox, Samsung Internet): most phones are arm64.
-      async function androidFacts() {
-        const facts = { abi: null, major: null };
-        const m = /android (\d+)/i.exec(navigator.userAgent);
-        if (m) facts.major = parseInt(m[1], 10);
-        const uad = navigator.userAgentData;
-        // Only a phone says anything useful: on a PC the processor is the PC's, not the phone's.
-        if (onAndroid && uad && uad.getHighEntropyValues) {
-          try {
-            const v = await uad.getHighEntropyValues(["architecture", "bitness", "platformVersion"]);
-            const arch = (v.architecture || "").toLowerCase();
-            // A 32-bit browser on a 64-bit phone gets the 32-bit build, which runs on both.
-            if (arch === "arm") facts.abi = v.bitness === "32" ? "armeabi-v7a" : "arm64-v8a";
-            else if (arch === "x86") facts.abi = v.bitness === "64" ? "x86_64" : "universal";
-            const pv = parseInt(v.platformVersion, 10);
-            if (pv > 0) facts.major = pv; // Chrome freezes the Android version in its user agent
-          } catch (e) {
-            /* keep what the user agent said */
-          }
-        }
-        return facts;
-      }
-      function pickApk(assets, abi) {
-        const apks = assets.filter((a) => /\.apk$/i.test(a.name));
-        const ends = (suffix) => apks.find((a) => a.name.toLowerCase().endsWith("-" + suffix + ".apk"));
-        return (abi && ends(abi)) || ends("arm64-v8a") || ends("universal") || apks[0] || null;
-      }
-      function sizeLabel(bytes) {
-        // Decimal units, as phones show them in the download prompt.
-        return bytes >= 1e6 ? Math.round(bytes / 1e6) + " MB" : Math.max(1, Math.round(bytes / 1e3)) + " KB";
-      }
-      function noteLink(text, href) {
-        const a = document.createElement("a");
-        a.textContent = text;
-        a.href = href;
-        a.rel = "noopener";
-        return a;
-      }
-
-      fetch("android-latest.json")
-        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then(async (rel) => {
-          const assets = rel.assets || [];
-          const facts = await androidFacts();
-          const apk = pickApk(assets, facts.abi);
-          if (!apk) return;
-          androidBtn.href = apk.browser_download_url;
-          androidBtn.removeAttribute("target"); // a download, not a page: stay here
-          document.getElementById("apkName").textContent = apk.name + ", " + sizeLabel(apk.size);
-          if (onAndroid) {
-            heroBtn.href = apk.browser_download_url;
-            heroVer.textContent = (rel.tag_name || "").replace(/^v/, "");
-          }
-          androidNote.replaceChildren();
-          if (facts.major !== null && facts.major < 8) {
-            androidNote.append("This phone runs Android " + facts.major + ", and GrabLine needs Android 8 or later. ");
-          } else if (!onAndroid) {
-            androidNote.append("Open this page on your phone to get the right file for it. ");
-          }
-          const universal = assets.find((a) => /-universal\.apk$/i.test(a.name));
-          androidNote.append("Not installing? Try ");
-          if (universal && universal !== apk) androidNote.append(noteLink("the universal APK", universal.browser_download_url), " or ");
-          androidNote.append(noteLink("all versions", RELEASES), ".");
-          androidNote.hidden = false;
-        })
-        .catch(() => {
-          // No file or no network: the button keeps its link to the release page.
-        });
-    </script>
   </body>
 </html>
