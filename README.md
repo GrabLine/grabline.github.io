@@ -40,7 +40,8 @@ download list's tabs, the connection demonstration, the app tour and the
 phone/PC switch.
 
 The page is laid out like the apps: the PC app's sidebar on a computer, only its
-icons in a narrow window, and the phone app's bottom tabs on a phone. Its colours
+icons in a narrow window (with short names under them on a tablet), and the
+phone app's bottom tabs on a phone. Its colours
 and corners are the values of `app/ui/design.py` and `app/ui/theme.py` in the
 desktop repository, and it follows the system's light or dark theme as the apps
 do. Every app picture exists twice, `name-light.webp` and `name-dark.webp`;

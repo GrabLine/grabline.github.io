@@ -363,13 +363,25 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; a
 footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---------- Fingers: nothing to tap is smaller than 44px ---------- */
+
+@media (pointer: coarse) {
+  .btn, .side nav a, .side-foot a, .foot-bar a { min-height: 44px; }
+  .btn-hero { min-height: 56px; }
+  .demo-range input { height: 44px; }
+}
+
 /* ---------- Narrower window: the sidebar keeps only its icons, like the app ---------- */
 
 @media (max-width: 1120px) {
   :root { --gap: 32px; }
   .cols, .files li { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 11rem) 4.5rem 7.5rem; }
+  .files li { padding-block: 10px; }
   .phone .wrap, .straight .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .ext .wrap { gap: 40px; }
+  /* The fist is as wide as its column, so it never covers the words beside it. */
+  .grip svg { right: 0; height: min(94%, 42vw, 560px); }
+  .stage { padding-top: 5%; } /* The phone stands taller than the window behind it */
 }
 @media (max-width: 960px) {
   :root { --side-w: 58px; }
@@ -377,6 +389,30 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .home span, .side nav span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .side nav a { justify-content: center; padding: 0; }
   .side-foot { display: none; }
+
+  .cols, .files li { grid-template-columns: 20px minmax(0, 1fr) 4.5rem 7.5rem; }
+  .cols :nth-child(2) { display: none; }
+  .files li { padding-block: 12px; }
+  .files .icon, .files .size, .files .btn { grid-row: 1 / 3; }
+  .files .size { grid-column: 3; }
+  .files .btn { grid-column: 4; }
+  .files .fits { grid-column: 2; grid-row: 2; font-size: 0.875rem; }
+  .demo-panel { grid-template-columns: minmax(0, 1fr) 168px; }
+  .demo-status { grid-column: 1 / -1; }
+
+  /* Pictures cropped to stay readable, one at a time */
+  .pane:not(.on) { display: none; }
+  .pane > p { min-height: 0; }
+  .dialog { border: 0; background: none; }
+  .dialog .behind { display: none; }
+  .dialog .front { position: static; width: 100%; max-width: 640px; height: auto; margin: 0; border-color: var(--line); }
+}
+/* A tablet has no pointer to hover with, so the icons carry their names. */
+@media (min-width: 701px) and (max-width: 960px) and (min-height: 501px) and (pointer: coarse) {
+  :root { --side-w: 84px; }
+  .side nav { padding-inline: 4px; }
+  .side nav a { flex-direction: column; gap: 4px; min-height: 60px; font-size: 0.75rem; line-height: 1.2; }
+  .side nav span { position: static; width: auto; height: auto; clip-path: none; }
 }
 
 /* ---------- A phone: the phone app's title bar, cards and bottom tabs ---------- */
@@ -416,16 +452,17 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .get-top { padding: 14px 16px 10px; }
   .get .tabs { gap: 8px; padding: 12px 16px; }
   .get .tabs button {
-    min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
   }
   .get .tabs button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); }
   .cols { display: none; }
   .files li { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 12px; padding: 14px 16px; }
   .files li:hover { background: none; }
   .files .icon { align-self: start; margin-top: 2px; }
-  .files .fits { grid-column: 2 / -1; grid-row: 2; font-size: 0.875rem; }
-  .files .size { grid-column: 3; grid-row: 1; align-self: start; }
-  .files .btn { grid-column: 1 / -1; margin-top: 12px; }
+  .files .icon { grid-row: 1; }
+  .files .fits { grid-column: 2 / -1; }
+  .files .size { grid-row: 1; align-self: start; }
+  .files .btn { grid-column: 1 / -1; grid-row: 3; margin-top: 12px; }
   .notes, .foot-bar { padding-inline: 16px; }
   .foot-bar a { min-height: 44px; }
 
@@ -434,16 +471,13 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .demo-panel { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 16px 16px; }
   .app { padding-top: 80px; }
   .tour .tabs { margin-inline: calc(var(--gap) * -1); padding: 0 6px; }
-  .pane:not(.on) { display: none; } /* No empty space under the shorter ones */
-  .pane > p { min-height: 0; margin: 16px 0 18px; }
-  .dialog { border: 0; background: none; }
-  .dialog .behind { display: none; }
-  .dialog .front { position: static; width: 100%; height: auto; border-color: var(--line); }
+  .tour .tabs button { padding-inline: 9px; font-size: 0.9375rem; } /* The last tab shows its edge, so the row reads as scrollable */
+  .pane > p { margin: 16px 0 18px; }
   .phone { padding-top: 88px; }
   .where label { max-width: none; }
-  .stage { padding: 0 0 27% 0; }
+  .stage { padding: 0 0 27%; }
   .stage .handset { width: 36%; border-width: 4px; border-radius: 18px; }
-  .parcel { font-size: 0.6875rem; padding: 5px 8px; }
+  .parcel { font-size: 0.75rem; padding: 5px 8px; }
   .stage[data-where="phone"] .parcel { left: 27%; }
   .finds { padding-top: 64px; }
   .finds .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -451,6 +485,7 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .ext { margin-top: 88px; }
   .ext .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ext-copy { padding: 56px 0 0; }
+  .ext-copy .btn { flex: 1 1 auto; }
   .ext-shot { height: 400px; }
   .ext-shot img { margin: 32px auto 0; }
   .takes { padding-top: 80px; }
@@ -458,6 +493,20 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .takes dd { grid-column: 2; }
   .straight { padding: 80px 0 64px; }
   .qas summary, .qas details p { padding-inline: 16px; }
+}
+
+/* ---------- A phone on its side: little height, so the button comes up ---------- */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 24px; }
+  .hero-copy { padding: 24px 0 84px; }
+  h1 { max-width: none; font-size: clamp(1.75rem, 4.4vw, 2.6rem); }
+  .lead { margin: 10px 0 16px; font-size: 1rem; }
+  .btn-hero { width: auto; min-height: 48px; padding-block: 8px; }
+  .req { margin-top: 10px; }
+  .grip { position: relative; inset: auto; }
+  .grip svg { right: 0; top: auto; bottom: 72px; height: min(88%, 34vw); }
+  .get { margin-top: -56px; }
 }
 
 /* Without scripts there is nothing to switch, so show everything. */
