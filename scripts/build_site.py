@@ -36,7 +36,7 @@ ANDROID_FILES = {
 
 
 def release_files(release: dict, wanted: dict, prefix: str) -> dict:
-    """Addresses and sizes of the files the page links to, from this release only."""
+    """Addresses, sizes and names of the files the page links to, from this release only."""
     start = f"{prefix}{release['tag_name']}/"
     found = {}
     for key, pattern in wanted.items():
@@ -49,7 +49,7 @@ def release_files(release: dict, wanted: dict, prefix: str) -> dict:
                 and parsed.netloc == "github.com"
                 and parsed.path.startswith(start)
             ):
-                found[key] = (url, asset.get("size"))
+                found[key] = (url, asset.get("size"), asset["name"])
                 break
         else:
             # The link in the page keeps pointing at the release page, which works.
@@ -64,7 +64,7 @@ def size_label(size: object) -> str:
 
 
 def stamp_downloads(html: str, files: dict, versions: dict) -> str:
-    """Write the download addresses, sizes and versions into the page itself."""
+    """Write the download addresses, sizes, names and versions into the page itself."""
 
     def link(match: re.Match) -> str:
         key = match[2]
@@ -76,6 +76,11 @@ def stamp_downloads(html: str, files: dict, versions: dict) -> str:
     html = re.sub(
         r'(data-size="([a-z0-9-]+)">)[^<]*',
         lambda m: m[1] + (size_label(files[m[2]][1]) if m[2] in files else ""),
+        html,
+    )
+    html = re.sub(
+        r'(data-name="([a-z0-9-]+)">)[^<]*',
+        lambda m: m[1] + escape(files[m[2]][2]) if m[2] in files else m[0],
         html,
     )
     return re.sub(
