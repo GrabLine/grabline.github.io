@@ -22,7 +22,7 @@ python -m http.server --directory _site 8000
 ```
 
 `release.json` and `android.json` are temporary build input; do not commit them.
-The builder writes each download address, size and version straight into
+The builder writes each download address, file name, size and version straight into
 `index.html`: a link with `data-asset="windows-setup"` gets that file's address
 from the release. If a release lacks a file, the build prints a warning and the
 link keeps pointing at the release page. Addresses must be https downloads from
@@ -36,7 +36,16 @@ The page has no framework: `index.html`, `assets/site.css` and `assets/site.js`.
 Its Content-Security-Policy allows only files from this site, so inline scripts,
 inline styles and outside services do not work. Downloads and text work without
 JavaScript. The script picks the visitor's system and runs the hero, the
-connection demonstration, the app tour and the phone/PC switch.
+download list's tabs, the connection demonstration, the app tour and the
+phone/PC switch.
+
+The page is laid out like the apps: the PC app's sidebar on a computer, only its
+icons in a narrow window, and the phone app's bottom tabs on a phone. Its colours
+and corners are the values of `app/ui/design.py` and `app/ui/theme.py` in the
+desktop repository, and it follows the system's light or dark theme as the apps
+do. Every app picture exists twice, `name-light.webp` and `name-dark.webp`;
+`name-m-…` is a crop for phones. Take new ones with made-up downloads, never from
+a real profile.
 
 The sitemap uses the later of the last published-content commit date and the
 release publication date. Rebuilding unchanged content preserves that date.

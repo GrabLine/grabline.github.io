@@ -299,6 +299,8 @@ class BuildSiteTests(unittest.TestCase):
                 html,
             )
             self.assertIn('data-size="android-arm64">77 MB<', html)
+            self.assertIn('data-name="windows-setup">Grabline-Setup-9.8.7.exe<', html)
+            self.assertIn('data-name="mac-dmg">macOS disk image<', html)
             self.assertIn('data-stamp="desktop-version">9.8.7<', html)
             self.assertIn('data-stamp="android-version">1.2.3<', html)
             # A file this release does not have keeps the working release-page link.
@@ -366,6 +368,18 @@ class PageTests(unittest.TestCase):
         for tag in re.findall(r"<img[^>]*>", self.index):
             for attribute in ("width=", "height=", "alt="):
                 self.assertIn(attribute, tag)
+
+    def test_download_tabs_count_their_files(self):
+        rows = re.findall(r'<li data-os="([a-z]+)">', self.index)
+        tabs = re.findall(r'data-show="([a-z]+)"[^>]*>[^<]*<span class="count">(\d+)<', self.index)
+        self.assertEqual(len(tabs), 5)
+        for name, count in tabs:
+            expected = len(rows) if name == "all" else rows.count(name)
+            self.assertEqual(int(count), expected, name)
+
+    def test_pictures_come_in_both_themes(self):
+        for name in re.findall(r'src="assets/([\w-]+)-light\.webp"', self.index):
+            self.assertIn(f'srcset="assets/{name}-dark.webp"', self.index)
 
     def test_script_finds_every_element_it_asks_for(self):
         script = (ROOT / "assets" / "site.js").read_text(encoding="utf-8")
