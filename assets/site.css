@@ -172,7 +172,8 @@ h1 {
 .lead { max-width: 33em; margin: 22px 0 28px; font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
 .req { margin-top: 14px; }
 
-.grip { position: relative; user-select: none; -webkit-user-select: none; }
+/* On phones this box lies over the whole hero, so it must let taps through to the button. */
+.grip { position: relative; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .grip svg { position: absolute; right: 4%; bottom: 74px; width: auto; max-width: none; height: min(94%, 560px); overflow: visible; }
 .grip rect, .grip path { fill: #fff; }
 /* The gap between the fist and the line is the same blue as the field. */
@@ -194,7 +195,7 @@ h1 {
   100% { transform: none; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .grip.live svg { cursor: grab; }
+  .grip.live svg { cursor: grab; pointer-events: auto; }
   .grip.live:active svg { cursor: grabbing; }
 }
 
