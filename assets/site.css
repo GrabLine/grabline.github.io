@@ -327,8 +327,8 @@ h1 {
 .ext-copy { padding: 72px 0; }
 .ext-copy p + p { margin-top: 12px; }
 .ext-copy .acts { margin-top: 26px; }
-.ext-shot { align-self: end; height: 460px; }
-.ext-shot img { width: 340px; margin-top: 40px; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.ext-shot { padding: 56px 0; }
+.ext-shot img { width: 340px; border: 1px solid var(--line); border-radius: 8px; }
 
 /* ---------- What it takes ---------- */
 
@@ -486,8 +486,8 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .ext .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ext-copy { padding: 56px 0 0; }
   .ext-copy .btn { flex: 1 1 auto; }
-  .ext-shot { height: 400px; }
-  .ext-shot img { margin: 32px auto 0; }
+  .ext-shot { padding: 32px 0 56px; }
+  .ext-shot img { margin: 0 auto; }
   .takes { padding-top: 80px; }
   .takes dl > div { grid-template-columns: 20px minmax(0, 1fr); gap: 2px 14px; padding: 14px 16px; }
   .takes dd { grid-column: 2; }
