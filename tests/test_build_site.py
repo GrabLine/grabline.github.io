@@ -381,6 +381,12 @@ class PageTests(unittest.TestCase):
         for name in re.findall(r'src="assets/([\w-]+)-light\.webp"', self.index):
             self.assertIn(f'srcset="assets/{name}-dark.webp"', self.index)
 
+    def test_the_hero_drawing_never_catches_taps_meant_for_the_button(self):
+        css = (ROOT / "assets" / "site.css").read_text(encoding="utf-8")
+        rule = re.search(r"^\.grip \{([^}]*)\}", css, re.M)
+        self.assertIsNotNone(rule)
+        self.assertIn("pointer-events: none", rule.group(1))
+
     def test_script_finds_every_element_it_asks_for(self):
         script = (ROOT / "assets" / "site.js").read_text(encoding="utf-8")
         for name in re.findall(r'\$\("([\w-]+)"\)', script):
